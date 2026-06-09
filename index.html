@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Namma Dabba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+body{background:#000;color:#fff}
+header{text-align:center;padding:25px;border-bottom:1px solid #222;background:#111}
+h1{font-family:'Bebas Neue',sans-serif;font-size:4rem;letter-spacing:6px}
+.hero{text-align:center;padding:60px 20px}
+.hero h2{font-family:'Bebas Neue',sans-serif;font-size:3.5rem}
+.container{max-width:1100px;margin:auto;padding:20px}
+.card{background:#111;border:1px solid #222;border-radius:12px;padding:20px;margin-bottom:20px}
+.product img{width:100%;max-width:320px;display:block;margin:auto;border-radius:12px}
+.price{font-size:2rem;font-weight:bold;margin:10px 0}
+form{display:grid;gap:12px}
+input,select,textarea{padding:12px;border-radius:8px;border:1px solid #333;background:#000;color:#fff}
+button{padding:14px;border:none;border-radius:8px;background:#fff;color:#000;font-weight:700;cursor:pointer}
+.preview img{max-width:220px;display:none;margin-top:10px;border-radius:10px}
+.order{background:#1a1a1a;padding:12px;border-left:4px solid #fff;margin-top:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>NAMMA DABBA</h1>
+<p>Custom Merchandise Studio</p>
+</header>
+
+<section class="hero">
+<h2>WEAR YOUR IDEA</h2>
+<p>Upload your design and we'll print it on a premium white T-shirt.</p>
+</section>
+
+<div class="container">
+<div class="card product">
+<img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600">
+<h2>Premium White Custom T‑Shirt</h2>
+<p class="price">₹499</p>
+</div>
+
+<div class="card">
+<h2>Place Order</h2><br>
+<form id="orderForm">
+<input id="name" placeholder="Full Name" required>
+<input id="phone" placeholder="Phone Number" required>
+<input id="email" type="email" placeholder="Email" required>
+<textarea id="address" placeholder="Address" required></textarea>
+<select id="size" required>
+<option value="">Select Size</option>
+<option>S</option><option>M</option><option>L</option><option>XL</option>
+</select>
+<input id="qty" type="number" min="1" placeholder="Quantity" required>
+<input id="image" type="file" accept="image/*" required>
+<div class="preview"><img id="preview"></div>
+<button type="submit">Place Order</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Orders</h2>
+<div id="orders"></div>
+</div>
+</div>
+
+<script>
+const img=document.getElementById('image');
+const preview=document.getElementById('preview');
+
+img.onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ const r=new FileReader();
+ r.onload=x=>{preview.src=x.target.result;preview.style.display='block';}
+ r.readAsDataURL(file);
+};
+
+function loadOrders(){
+ const orders=JSON.parse(localStorage.getItem('nammaOrders')||'[]');
+ const box=document.getElementById('orders');
+ box.innerHTML='';
+ orders.forEach((o,i)=>{
+  box.innerHTML+=`<div class="order">
+  <b>${o.id}</b><br>
+  ${o.name} | ${o.phone}<br>
+  Size: ${o.size} | Qty: ${o.qty}<br>
+  <img src="${o.image}" width="100"><br><br>
+  <button onclick="delOrder(${i})">Delete</button>
+  </div>`;
+ });
+}
+function delOrder(i){
+ let orders=JSON.parse(localStorage.getItem('nammaOrders')||'[]');
+ orders.splice(i,1);
+ localStorage.setItem('nammaOrders',JSON.stringify(orders));
+ loadOrders();
+}
+document.getElementById('orderForm').onsubmit=e=>{
+ e.preventDefault();
+ const file=img.files[0];
+ const r=new FileReader();
+ r.onload=x=>{
+ let orders=JSON.parse(localStorage.getItem('nammaOrders')||'[]');
+ orders.push({
+  id:'ND'+Date.now(),
+  name:name.value,
+  phone:phone.value,
+  email:email.value,
+  address:address.value,
+  size:size.value,
+  qty:qty.value,
+  image:x.target.result
+ });
+ localStorage.setItem('nammaOrders',JSON.stringify(orders));
+ alert('Order Placed!');
+ e.target.reset();
+ preview.style.display='none';
+ loadOrders();
+ };
+ r.readAsDataURL(file);
+};
+loadOrders();
+</script>
+</body>
+</html>
